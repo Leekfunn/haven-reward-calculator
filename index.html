@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Haven Reward Calculator</title>
+
+<style>
+    /* ========== GLOBAL STYLING ========== */
+    body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", Roboto, sans-serif;
+        background-color: #0a0f0a;           /* near-black with green tone */
+        color: #f8fafc;
+        padding: 2rem;
+        display: flex;
+        justify-content: center;
+    }
+
+    .app-shell {
+        background-color: #111a13;           /* dark green/gray card bg */
+        border: 1px solid #2f3f31;           /* subtle outline */
+        border-radius: 20px;
+        padding: 2rem;
+        max-width: 500px;
+        width: 100%;
+        box-shadow: 0 30px 80px rgba(0,0,0,0.75);
+        position: relative;
+    }
+
+    /* subtle glow ring behind card */
+    .app-shell::before {
+        content: "";
+        position: absolute;
+        inset: -40px;
+        background: radial-gradient(circle at 30% 20%, rgba(74,222,128,0.18) 0%, rgba(0,0,0,0) 70%);
+        filter: blur(40px);
+        z-index: -1;
+    }
+
+    header.app-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .brand-block {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    /* fake logo circle */
+    .logo-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: radial-gradient(circle at 30% 30%, #4ade80 0%, #166534 60%, #000 100%);
+        border: 1px solid #4ade80;
+        box-shadow: 0 15px 40px rgba(74,222,128,0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.7rem;
+        line-height: 1;
+        color: #0a0f0a;
+    }
+
+    .brand-text-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #fff;
+        line-height: 1.2;
+    }
+
+    .brand-text-sub {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        line-height: 1.2;
+    }
+
+    .print-btn {
+        background: radial-gradient(circle at 20% 20%, #4ade80 0%, #15803d 40%, #0a0f0a 100%);
+        border: 0;
+        color: #0a0f0a;
+        font-weight: 600;
+        font-size: 0.8rem;
+        line-height: 1rem;
+        border-radius: 10px;
+        padding: 0.6rem 0.8rem;
+        box-shadow: 0 20px 40px rgba(74,222,128,0.35);
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .print-btn:active {
+        transform: scale(0.98);
+    }
+
+    /* section label */
+    .section-label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #9ca3af;
+        margin-bottom: 0.4rem;
+        margin-top: 1.4rem;
+        font-weight: 500;
+    }
+
+    /* dropdowns */
+    select, .option-group {
+        width: 100%;
+        background-color: #0a0f0a;
+        color: #f8fafc;
+        border: 1px solid #4b5563;
+        border-radius: 10px;
+        padding: 0.8rem 0.9rem;
+        font-size: 0.95rem;
+        line-height: 1.3rem;
+        outline: none;
+    }
+
+    select:focus {
+        border-color: #4ade80;
+        box-shadow: 0 0 0 3px rgba(74,222,128,0.35);
+    }
+
+    .checkbox-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        margin-bottom: 0.6rem;
+        color: #e2e8f0;
+        font-size: 0.9rem;
+        background-color: #0a0f0a;
+        border: 1px solid #4b5563;
+        border-radius: 10px;
+        padding: 0.8rem 0.9rem;
+    }
+
+    .checkbox-row input {
+        width: 1rem;
+        height: 1rem;
+        margin-top: 0.15rem;
+        accent-color: #4ade80;
+        cursor: pointer;
+    }
+
+    .calc-btn {
+        width: 100%;
+        background: radial-gradient(circle at 20% 20%, #4ade80 0%, #15803d 40%, #0a0f0a 100%);
+        color: #0a0f0a;
+        font-weight: 600;
+        border: 0;
+        border-radius: 12px;
+        padding: 0.9rem 1rem;
+        font-size: 1rem;
+        cursor: pointer;
+        margin-top: 1rem;
+        box-shadow: 0 20px 40px rgba(74,222,128,0.35);
+    }
+
+    .calc-btn:active {
+        transform: scale(0.99);
+    }
+
+    /* results box */
+    .results-card {
+        background-color: #0a0f0a;
+        border: 1px solid #4ade80;
+        border-radius: 14px;
+        padding: 1rem 1.2rem;
+        margin-top: 1.5rem;
+    }
+
+    .results-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.95rem;
+        line-height: 1.4rem;
+        color: #f8fafc;
+        margin-bottom: 0.4rem;
+    }
+
+    .results-row .label {
+        color: #9ca3af;
+    }
+
+    .highlight-number {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #4ade80;
+        line-height: 1.2;
+        text-align: center;
+        margin-top: 1rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .credit-display {
+        font-size: 0.9rem;
+        text-align: center;
+        color: #9ca3af;
+        margin-bottom: 0.5rem;
+    }
+
+    .disclaimer {
+        font-size: 0.7rem;
+        line-height: 1.1rem;
+        color: #4b5563;
+        text-align: center;
+        margin-top: 1rem;
+    }
+
+    footer.site-footer {
+        text-align: center;
+        font-size: 0.7rem;
+        color: #4b5563;
+        margin-top: 2rem;
+        line-height: 1rem;
+    }
+    footer.site-footer .version {
+        color: #6b7280;
+        font-weight: 500;
+    }
+
+    /* print mode — when user taps "Download Quote" */
+    @media print {
+        body {
+            background: #ffffff;
+            color: #000000;
+            padding: 0;
+        }
+        .app-shell {
+            max-width: 100%;
+            width: 100%;
+            border-radius: 0;
+            border: none;
+            box-shadow: none;
+            background: #ffffff;
+            color: #000000;
+        }
+        .app-shell::before {
+            display: none;
+        }
+        header.app-header,
+        .calc-btn {
+            display: none; /* hide inputs buttons bar in print */
+        }
+        .results-card {
+            border: 1px solid #000000;
+            background: #ffffff;
+            color: #000000;
+        }
+        .results-row .label {
+            color: #000000;
+        }
+        .credit-display {
+            color: #000000;
+        }
+        .disclaimer {
+            color: #000000;
+        }
+        footer.site-footer {
+            color: #000000;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+    <!-- HEADER / BRAND -->
+    <header class="app-header">
+        <div class="brand-block">
+            <div class="logo-circle">
+                ♻
+            </div>
+            <div>
+                <div class="brand-text-title">Haven Reward</div>
+                <div class="brand-text-sub">Circular furniture value calculator</div>
+            </div>
+        </div>
+
+        <button class="print-btn" onclick="window.print()">
+            Download Quote (PDF)
+        </button>
+    </header>
+
+    <!-- FORM CONTROLS -->
+    <!-- SIZE -->
+    <div class="section-label">1. Item Size / Weight</div>
+    <select id="sizeSelect">
+        <option value="light">Light (&lt;7 lbs)</option>
+        <option value="medium">Medium (7–40 lbs)</option>
+        <option value="large">Large (40–100 lbs)</option>
+        <option value="xl">Extra Large (&gt;100 lbs)</option>
+    </select>
+
+    <!-- MATERIAL -->
+    <div class="section-label">2. Main Material</div>
+    <select id="materialSelect">
+        <option value="metal">Metal</option>
+        <option value="wood">Wood</option>
+        <option value="glass">Glass</option>
+        <option value="engineered_wood">Engineered Wood (MDF / plywood)</option>
+        <option value="plastic">Plastic / Mixed</option>
+        <option value="fabric">Foam / Fabric Upholstery</option>
+    </select>
+
+    <!-- CONDITION -->
+    <div class="section-label">3. Condition</div>
+    <select id="conditionSelect">
+        <option value="like_new">Like New</option>
+        <option value="slightly_used">Slightly Used</option>
+        <option value="need_repair">Need Repair</option>
+        <option value="broken">Broken</option>
+    </select>
+
+    <!-- LOYALTY / BONUS -->
+    <div class="section-label">4. Loyalty Actions (optional)</div>
+    <div class="option-group">
+        <label class="checkbox-row">
+            <input type="checkbox" id="repairBonus" />
+            <div>Repaired instead of throwing away (+200 pts)</div>
+        </label>
+
+        <label class="checkbox-row">
+            <input type="checkbox" id="refurbBonus" />
+            <div>Bought Haven refurbished furniture (+150 pts)</div>
+        </label>
+
+        <label class="checkbox-row">
+            <input type="checkbox" id="referBonus" />
+            <div>Referred a friend who also recycled (+100 pts)</div>
+        </label>
+    </div>
+
+    <!-- CALCULATE BUTTON -->
+    <button class="calc-btn" id="calcBtn">Calculate My Points</button>
+
+    <!-- RESULTS -->
+    <div class="results-card" id="resultsCard">
+        <div class="results-row">
+            <div class="label">Base Points (size):</div>
+            <div id="basePointsText">-</div>
+        </div>
+        <div class="results-row">
+            <div class="label">Material Multiplier:</div>
+            <div id="matMultText">-</div>
+        </div>
+        <div class="results-row">
+            <div class="label">Condition Multiplier:</div>
+            <div id="condMultText">-</div>
+        </div>
+        <div class="results-row">
+            <div class="label">Bonus Points:</div>
+            <div id="bonusPointsText">-</div>
+        </div>
+
+        <div class="highlight-number" id="totalPointsText">0 pts</div>
+        <div class="credit-display" id="creditText">$0.00 in Haven credit</div>
+
+        <div class="disclaimer">
+            Estimate only. Final value may be adjusted after in-store inspection,
+            material recovery cost, and resale potential.
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        Haven Circular Systems<br />
+        <span class="version">v1.0 — internal use only</span>
+    </footer>
+
+</div>
+
+<script>
+    // Data tables (same logic from before, just themed green)
+
+    const sizePoints = {
+        light: 50,    // <7 lbs
+        medium: 100,  // 7–40 lbs
+        large: 200,   // 40–100 lbs
+        xl: 300       // >100 lbs
+    };
+
+    const materialMultiplier = {
+        metal: 1.3,
+        wood: 1.2,
+        glass: 1.1,
+        engineered_wood: 0.8,
+        plastic: 0.6,
+        fabric: 0.5
+    };
+
+    const conditionMultiplier = {
+        like_new: 1.2,
+        slightly_used: 1.0,
+        need_repair: 0.8,
+        broken: 0.6
+    };
+
+    function calcPoints() {
+        // read inputs
+        const sizeVal = document.getElementById("sizeSelect").value;
+        const materialVal = document.getElementById("materialSelect").value;
+        const conditionVal = document.getElementById("conditionSelect").value;
+
+        const repaired = document.getElementById("repairBonus").checked;
+        const refurbished = document.getElementById("refurbBonus").checked;
+        const referred = document.getElementById("referBonus").checked;
+
+        // base & multipliers
+        const basePts = sizePoints[sizeVal];
+        const matMult = materialMultiplier[materialVal];
+        const condMult = conditionMultiplier[conditionVal];
+
+        // main core points before loyalty bonus
+        const corePoints = basePts * matMult * condMult;
+
+        // loyalty bonus points
+        let bonus = 0;
+        if (repaired) bonus += 200;
+        if (refurbished) bonus += 150;
+        if (referred) bonus += 100;
+
+        // final total
+        const totalPoints = corePoints + bonus;
+
+        // money credit (1 pt = $0.10)
+        const creditUSD = totalPoints * 0.10;
+
+        // update UI
+        document.getElementById("basePointsText").textContent = basePts + " pts";
+        document.getElementById("matMultText").textContent = "× " + matMult.toFixed(2);
+        document.getElementById("condMultText").textContent = "× " + condMult.toFixed(2);
+        document.getElementById("bonusPointsText").textContent = bonus + " pts";
+
+        document.getElementById("totalPointsText").textContent = totalPoints.toFixed(2) + " pts";
+        document.getElementById("creditText").textContent = "$" + creditUSD.toFixed(2) + " in Haven credit";
+    }
+
+    // hook up button
+    document.getElementById("calcBtn").addEventListener("click", calcPoints);
+
+    // run once so it's not blank
+    calcPoints();
+</script>
+</body>
+</html>
